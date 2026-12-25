@@ -148,6 +148,14 @@ var yamlFormatScenarios = []formatScenario{
 }
 
 var yamlParseScenarios = []expressionScenario{
+	{
+		description: "second document marker on a separator line is content",
+		skipDoc:     true,
+		document:    "--- --- 123",
+		expected: []string{
+			"D0, P[], (!!str)::---\n--- 123\n",
+		},
+	},
 	// {
 	// 	description: "with a unquoted question mark in the string",
 	// 	document:    "foo: {bar: a?bc}",

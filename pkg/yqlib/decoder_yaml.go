@@ -88,6 +88,13 @@ func (dec *yamlDecoder) processReadStream(reader *bufio.Reader) (io.Reader, stri
 			}
 			sb.WriteString("$yqDocSeparator$")
 			sb.WriteString(sepNewline)
+			if strings.HasPrefix(remainder, "---") {
+				// A second '---' on the same line is document content, e.g.
+				// '--- --- 123' is the scalar '--- 123', not another separator.
+				// Give the original line to the parser so only the first marker
+				// starts a document (YAML 1.2.2 section 9.1.2).
+				return io.MultiReader(strings.NewReader(line+newline), reader), sb.String(), nil
+			}
 			// push the remainder back onto the reader and continue processing
 			reader = bufio.NewReader(io.MultiReader(strings.NewReader(remainder+newline), reader))
 			if errors.Is(err, io.EOF) && remainder == "" {
